@@ -194,7 +194,7 @@ export default function CheckEmail() {
     setLoading(true);
     try {
       await api.post('/resend-verification', { email });
-      setMsg('✅ Verification email sent! Check your inbox.');
+      setMsg('✅ Verification email sent! Check your inbox|spam Box.');
     } catch (err) {
       setMsg(err.response?.data?.message || 'Failed to resend.');
     } finally {

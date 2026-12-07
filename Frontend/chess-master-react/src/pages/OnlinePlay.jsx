@@ -8,7 +8,8 @@ const OnlinePlay = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const online = useOnlineGame({ user });
-
+  
+  const currentTheme = user?.boardTheme || localStorage.getItem('boardTheme') || 'classic';
   const [showResignOverlay, setShowResignOverlay] = useState(false);
   const [showGameOver, setShowGameOver] = useState(false);
 
@@ -880,7 +881,9 @@ const OnlinePlay = () => {
                   selectedSquare={online.selectedSquare}
                   legalMoves={online.legalMoves}
                   lastMove={online.lastMove}
-                  theme={user?.boardTheme || 'classic'}
+                  premove={online.premove}
+                  displayBoard={online.displayBoard}
+                  theme={currentTheme}
                   disabled={online.gameOver || online.turn !== online.playerColor}
                   onSquareClick={online.handleSquareClick}
                   onDragStart={online.handleDragStart}

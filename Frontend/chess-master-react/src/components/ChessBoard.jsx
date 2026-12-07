@@ -28,6 +28,8 @@ export default function ChessBoard({
   selectedSquare = null,
   legalMoves = [],
   lastMove = null,
+  premove = null,
+  displayBoard = null,
   checkedSquare = null,
   theme = 'classic',
   disabled = false,
@@ -37,17 +39,39 @@ export default function ChessBoard({
 }) {
   const colors = THEMES[theme] || THEMES.classic;
 
-  const squares = useMemo(() => {
+    const squares = useMemo(() => {
+    // ✅ 1. Agar displayBoard prop mila hai (hook se), toh use karo
+    // Warna board ki copy banao aur premove apply karo
+    let finalBoard = displayBoard || board;
+
+    if (!displayBoard && premove) {
+      finalBoard = board.map(row => row.map(piece => piece)); // Copy
+      
+      const fromRow = 8 - parseInt(premove.from[1]);
+      const fromCol = FILES.indexOf(premove.from[0]);
+      const toRow = 8 - parseInt(premove.to[1]);
+      const toCol = FILES.indexOf(premove.to[0]);
+
+      const pieceToMove = finalBoard[fromRow]?.[fromCol];
+      
+      if (pieceToMove) {
+        finalBoard[toRow][toCol] = pieceToMove; // Nayi jagah pe piece
+        finalBoard[fromRow][fromCol] = null;    // Purani jagah se hatao
+      }
+    }
+
+    // 2. Render loops
     const rows = orientation === 'b' ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
     const cols = orientation === 'b' ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
     const out = [];
     rows.forEach((row) => {
       cols.forEach((col) => {
-        out.push({ row, col, name: squareName(row, col), piece: board?.[row]?.[col] || null });
+        // ✅ finalBoard use karo
+        out.push({ row, col, name: squareName(row, col), piece: finalBoard?.[row]?.[col] || null });
       });
     });
     return out;
-  }, [board, orientation]);
+  }, [board, orientation, premove, displayBoard]); // ✅ displayBoard dependency me add karo
 
   return (
     <div
@@ -69,9 +93,13 @@ export default function ChessBoard({
         const isLastMove = lastMove && (lastMove.from === name || lastMove.to === name);
         const isChecked = checkedSquare === name;
 
+         const isPremoveTo = premove?.to === name;
+        const isPremoveFrom = premove?.from === name;
         let bg = isLight ? colors.light : colors.dark;
         if (isChecked) bg = '#dc2626';
         else if (isLastMove) bg = isLight ? '#fef08a' : '#ca8a04';
+         if (isPremoveTo) bg = 'rgba(255, 66, 45, 0.55)'; 
+        else if (isPremoveFrom) bg = 'rgb(255, 45, 45)'; 
 
         return (
           <div
