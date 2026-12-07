@@ -1,4 +1,4 @@
-# ChessMaster — React + Express (converted)---hiten
+# ChessMaster — React + Express (converted)---krish
 
 This package contains two projects that together make up the full app:
 
