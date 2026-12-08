@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # ChessMaster — React + Express (converted)--hello
+=======
+# ChessMaster — React + Express (converted)---hashmukhbhai
+>>>>>>> 52273d6324a7fcfa94b427e2baaed50373133ddb
 
 This package contains two projects that together make up the full app:
 
