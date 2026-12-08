@@ -23,7 +23,7 @@ Runs on `http://localhost:3000`. Configuration lives in `.env`
 picture uploads, and `CLIENT_URL` for CORS — already set to
 `http://localhost:5173`).
 
-**2. Frontend** (from `chess-master-react/`):
+**2. Frontend** (from `chess-master-react/`):      
 ```bash
 npm install
 npm run dev
