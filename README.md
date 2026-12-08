@@ -1,5 +1,4 @@
 # ChessMaster — React + Express (converted)
-IYKYK = If You Know You Know
 
 This package contains two projects that together make up the full app:
 
