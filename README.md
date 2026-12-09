@@ -1,4 +1,4 @@
-# ChessMaster — React + Express (converted)
+ # ChessMaster — React + Express (converted)
 
 This package contains two projects that together make up the full app:
 
@@ -8,7 +8,11 @@ This package contains two projects that together make up the full app:
 - `chess-master-react/` — the React (Vite) frontend. It replaces the old
   EJS views entirely and talks to the backend over HTTP (axios) and
   WebSockets (socket.io-client).
-i am anthni
+i am anthniHello,
+hello men,
+may name is max.
+I am from poland.
+
 ## Running it locally
 
 **1. Backend** (from `chess-master/`):
