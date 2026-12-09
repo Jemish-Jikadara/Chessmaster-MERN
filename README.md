@@ -1,6 +1,6 @@
 # ChessMaster — React + Express (converted)
 
-jjj
+
 
 This package contains two projects that together make up the full app:
 
