@@ -1,7 +1,5 @@
 # ChessMaster — React + Express (converted)
 
-kkk -> the sun of hasmukhbhai
-
 This package contains two projects that together make up the full app:
 
 - `chess-master/` — the Node/Express + MongoDB backend. It now serves a
