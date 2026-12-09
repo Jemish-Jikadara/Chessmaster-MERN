@@ -8,7 +8,7 @@ This package contains two projects that together make up the full app:
 - `chess-master-react/` — the React (Vite) frontend. It replaces the old
   EJS views entirely and talks to the backend over HTTP (axios) and
   WebSockets (socket.io-client).
-
+i am anthni
 ## Running it locally
 
 **1. Backend** (from `chess-master/`):
