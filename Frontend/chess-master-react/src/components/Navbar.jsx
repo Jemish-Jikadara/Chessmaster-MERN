@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const { user } = useAuth();
   const initials = user?.username?.[0]?.toUpperCase() || 'U';
+  const [isMenuOpen, setIsMenuOpen] = useState(false); // ✅ State for mobile menu
 
   return (
     <>
@@ -14,13 +16,15 @@ const Navbar = () => {
             ChessMaster
           </Link>
 
-          <ul className="cn-nav-links">
-            <li><Link to="/play">Play</Link></li>
-            <li><Link to="/online">Online</Link></li>
-            <li><Link to="/leaderboard">Leaderboard</Link></li>
-            <li><Link to="/friends">Friends</Link></li>
+          {/* ✅ Desktop Links */}
+          <ul className={`cn-nav-links ${isMenuOpen ? 'active' : ''}`}>
+            <li><Link to="/play" onClick={() => setIsMenuOpen(false)}>Play</Link></li>
+            <li><Link to="/online" onClick={() => setIsMenuOpen(false)}>Online</Link></li>
+            <li><Link to="/leaderboard" onClick={() => setIsMenuOpen(false)}>Leaderboard</Link></li>
+            <li><Link to="/friends" onClick={() => setIsMenuOpen(false)}>Friends</Link></li>
           </ul>
 
+          {/* ✅ Right Side Actions */}
           <div className="cn-nav-actions">
             {user ? (
               <Link to="/profile" className="cn-avatar" title={user.username}>
@@ -36,6 +40,16 @@ const Navbar = () => {
                 </Link>
               </>
             )}
+
+            {/* ✅ Hamburger Icon (Sirf mobile me dikhega) */}
+            <div 
+              className={`cn-hamburger ${isMenuOpen ? 'open' : ''}`} 
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
           </div>
         </div>
       </nav>
@@ -69,6 +83,7 @@ const Navbar = () => {
           justify-content:space-between;
           gap:20px;
           padding:14px 0;
+          position:relative; /* For mobile dropdown positioning */
         }
 
         .cn-logo{
@@ -274,10 +289,71 @@ const Navbar = () => {
         }
 
         /* =========================================================
+           ✅ HAMBURGER MENU CSS
+           ========================================================= */
+        .cn-hamburger {
+          display: none;
+          flex-direction: column;
+          justify-content: space-between;
+          width: 24px;
+          height: 18px;
+          cursor: pointer;
+          z-index: 60;
+        }
+
+        .cn-hamburger span {
+          display: block;
+          height: 2px;
+          width: 100%;
+          background-color: #00e5ff;
+          border-radius: 2px;
+          transition: all 0.3s ease;
+        }
+
+        .cn-hamburger.open span:nth-child(1) {
+          transform: translateY(8px) rotate(45deg);
+        }
+        .cn-hamburger.open span:nth-child(2) {
+          opacity: 0;
+        }
+        .cn-hamburger.open span:nth-child(3) {
+          transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* =========================================================
            RESPONSIVE
            ========================================================= */
         @media (max-width:820px){
-          .cn-nav-links{ display:none; }
+          .cn-hamburger { display: flex; }
+          
+          .cn-nav-links {
+            display: none; /* Mobile me hide */
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(5,5,16,0.98);
+            flex-direction: column;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0,229,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            gap: 15px;
+          }
+
+          .cn-nav-links.active {
+            display: flex; /* Jab open ho toh dikhe */
+          }
+
+          .cn-nav-links a {
+            font-size: 15px;
+            display: block;
+            padding: 10px 20px;
+            text-align: center;
+          }
+          
+          .cn-nav-links a::before {
+            display: none; /* Mobile pe arrow hatao */
+          }
         }
 
         @media (max-width:560px){
