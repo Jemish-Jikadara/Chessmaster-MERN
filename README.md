@@ -12,7 +12,6 @@ This package contains two projects that together make up the full app:
   WebSockets (socket.io-client).
 
 ## Running it locally
-gebo
 
 **1. Backend** (from `chess-master/`):
 ```bash
