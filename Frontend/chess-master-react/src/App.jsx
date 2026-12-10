@@ -15,6 +15,7 @@ import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import Play from './pages/Play';
 import Leaderboard from './pages/Leaderboard';
+import PublicProfile from './pages/PublicProfile';
 import Friends from './pages/Friends';
 import About from './pages/About';
 import EditProfile from './pages/EditProfile';
@@ -47,6 +48,7 @@ function App() {
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password/:token" element={<ResetPassword />} />
             <Route path="leaderboard" element={<Leaderboard />} />
+            <Route path="u/:username" element={<PublicProfile />} />
             <Route path="about" element={<About />} />
             <Route path="verify-email/:token" element={<VerifyEmail />} />
             <Route path="terms-of-service" element={<TermsOfService />} />
