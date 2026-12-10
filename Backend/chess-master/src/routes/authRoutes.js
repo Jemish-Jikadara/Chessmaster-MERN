@@ -30,6 +30,7 @@ router.post("/profile/edit", isAuthenticated, handleUpload, authController.updat
 router.post("/login", isGuest, authController.loginUser);
 
 router.get("/profile", isAuthenticated, authController.showProfile);
+router.get("/api/users/:username", authController.getPublicProfile);
 router.get("/friends", isAuthenticated, authController.showFriends);
 router.get("/profile/status", isAuthenticated, authController.showStatus);
 router.post("/logout", isAuthenticated, authController.logoutUser);

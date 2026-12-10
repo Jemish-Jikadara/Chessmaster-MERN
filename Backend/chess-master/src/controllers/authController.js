@@ -296,6 +296,47 @@ async function showProfile(req, res) {
   }
 }
 
+// ── PUBLIC PROFILE (by username) ────────────────
+async function getPublicProfile(req, res) {
+  try {
+    const { username } = req.params;
+
+    // Escape regex characters to prevent errors/injection
+    const safeUsername = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const user = await User.findOne({ 
+      username: { $regex: new RegExp(`^${safeUsername}$`, 'i') } 
+    }).lean();
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+
+    const [rating, statistic] = await Promise.all([
+      Rating.findOne({ user: user._id }).lean(),
+      Statistic.findOne({ user: user._id }).lean()
+    ]);
+
+    // Remove sensitive info before sending to public
+    delete user.password;
+    delete user.email;
+    delete user.resetPasswordToken;
+    delete user.verifyEmailToken;
+
+    res.json({
+      success: true,
+      user: {
+        ...user,
+        ...rating,
+        ...statistic
+      }
+    });
+  } catch (err) {
+    console.error("Get public profile error:", err);
+    res.status(500).json({ success: false, message: "Something went wrong." });
+  }
+}
+
 async function showStatus(req, res) {
   try {
     const userId = req.session.user.id;
@@ -445,6 +486,7 @@ module.exports = {
   loginUser,
   getMe,
   showProfile,
+  getPublicProfile,
   updateProfile,
   logoutUser,
   showFriends,

@@ -2,10 +2,11 @@ const Game = require("../models/Game");
 const GameMove = require("../models/GameMove");
 const User = require("../models/User");
 const Rating = require("../models/Rating");
+const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
 const { updateRatings } = require("../utils/rating");
 
 async function saveGame(req, res) {
-
     try {
         const {
             gameId,
@@ -35,16 +36,12 @@ async function saveGame(req, res) {
             }
         }
 
-        // Save game information
         const game = await Game.create({
             gameId: gameId || null,
-
             whiteUser: whiteUser || undefined,
             blackUser: blackUser || undefined,
-
             whitePlayer,
             blackPlayer,
-
             winner,
             timeMode,
             timeControl,
@@ -109,15 +106,12 @@ async function getRecentGames(req, res) {
 
 async function getReplay(req, res) {
     try {
-
-        // Get game information
         const game = await Game.findById(req.params.id).lean();
 
         if (!game) {
             return res.status(404).json({ success: false, message: "Game not found" });
         }
 
-        // Get moves belonging to this game
         const gameMoves = await GameMove.findOne({
             game: game._id
         }).lean();
@@ -127,16 +121,133 @@ async function getReplay(req, res) {
         res.json({ success: true, game });
 
     } catch (error) {
-
         console.error("Error loading replay:", error);
-
         res.status(404).json({ success: false, message: "Game not found" });
     }
 }
 
+// ── LEADERBOARD (top N + current user's position) ──────────────
+async function getLeaderboard(req, res) {
+    try {
+        const allowed = ["rapid", "blitz", "bullet"];
+        const mode = allowed.includes(req.query.mode) ? req.query.mode : "rapid";
+        const limit = Math.min(parseInt(req.query.limit, 10) || 10, 100);
+
+        const ratingField = `${mode}Rating`;
+        const peakField   = `${mode}Peak`;
+        const gamesField  = `${mode}Games`;
+        const winsField   = `${mode}Wins`;
+        const lossesField = `${mode}Losses`;
+        const drawsField  = `${mode}Draws`;
+
+        const basePipeline = [
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "user",
+                    foreignField: "_id",
+                    as: "userData",
+                },
+            },
+            { $unwind: "$userData" },
+            {
+                $lookup: {
+                    from: "statistics",
+                    localField: "user",
+                    foreignField: "user",
+                    as: "stats",
+                },
+            },
+            { $unwind: { path: "$stats", preserveNullAndEmptyArrays: true } },
+            // Only include players who have actually played this mode
+            { $match: { [`stats.${gamesField}`]: { $gt: 0 } } },
+        ];
+
+        const projectShape = {
+            _id: 0,
+            userId:       "$user",
+            username:     "$userData.username",
+            country:      "$userData.country",
+            profileImage: "$userData.profileImage",
+            rating:       `$${ratingField}`,
+            peak:         `$${peakField}`,
+            games:        `$stats.${gamesField}`,
+            wins:         `$stats.${winsField}`,
+            losses:       `$stats.${lossesField}`,
+            draws:        `$stats.${drawsField}`,
+        };
+
+        // Top N
+        const rows = await Rating.aggregate([
+            ...basePipeline,
+            { $sort: { [ratingField]: -1 } },
+            { $limit: limit },
+            { $project: projectShape },
+        ]);
+
+        const leaderboard = rows.map((r, i) => ({
+            ...r,
+            rank: i + 1,
+            winRate: r.games ? Math.round((r.wins / r.games) * 100) : 0,
+        }));
+
+        // ── Current user's position ──
+        let me = null;
+        
+        // Check session first, then JWT token
+        let sessionId = req.session && req.session.user && req.session.user.id;
+        
+        if (!sessionId) {
+            const authHeader = req.headers.authorization;
+            if (authHeader && authHeader.startsWith("Bearer ")) {
+                try {
+                    const decoded = jwt.verify(
+                        authHeader.slice(7), 
+                        process.env.JWT_SECRET || "chessmasterjwtsecret"
+                    );
+                    sessionId = decoded.id;
+                } catch (err) {
+                    // Invalid token, ignore
+                }
+            }
+        }
+
+        if (sessionId && mongoose.isValidObjectId(sessionId)) {
+            const userId = new mongoose.Types.ObjectId(String(sessionId));
+
+            const mineArr = await Rating.aggregate([
+                ...basePipeline,
+                { $match: { user: userId } },
+                { $project: projectShape },
+                { $limit: 1 },
+            ]);
+
+            if (mineArr.length > 0) {
+                const u = mineArr[0];
+                const higher = await Rating.aggregate([
+                    ...basePipeline,
+                    { $match: { [ratingField]: { $gt: u.rating } } },
+                    { $count: "c" },
+                ]);
+
+                me = {
+                    ...u,
+                    rank: (higher[0] && higher[0].c ? higher[0].c : 0) + 1,
+                    winRate: u.games ? Math.round((u.wins / u.games) * 100) : 0,
+                };
+            }
+        }
+
+        res.json({ success: true, mode, leaderboard, me });
+    } catch (err) {
+        console.error("Leaderboard error:", err);
+        res.status(500).json({ success: false, message: "Failed to load leaderboard." });
+    }
+}
 
 module.exports = {
     saveGame,
     getRecentGames,
-    getReplay
+    getReplay,
+    getLeaderboard,
 };
